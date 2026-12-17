@@ -44,13 +44,4 @@ curl -X POST localhost:8080/api/orders -H "Content-Type: application/json" -d '{
 Start a 2nd product-service: `mvn -pl product-service spring-boot:run -Dspring-boot.run.arguments=--server.port=8083`
 Both appear in Eureka; order-service round-robins between them. (Note: each has its own in-memory DB, which is itself a lesson about stateless services and shared data.)
 
-## Interview talking points
-- **Why microservices?** Independent deploy/scale/tech, fault isolation, team autonomy. Cost: network calls, distributed data, ops complexity.
-- **Database per service**: product and order each own their data. No shared DB, no cross-service joins - order stores only `productId`.
-- **Service discovery**: services register with Eureka by name; callers use `lb://product-service` / `@FeignClient(name=...)`, never IPs.
-- **API Gateway**: one public entry; routing, and the place for auth, rate-limiting, CORS.
-- **Sync communication**: OpenFeign (REST). Alternative: async messaging (Kafka/RabbitMQ) for loose coupling.
-- **Resilience**: circuit breaker + timeout + fallback (Resilience4j). Prevents cascading failures.
-- **Known gaps / "what would you add next"** (say these - it shows depth):
-  - Distributed transaction problem: if saving the order fails after stock is reserved, stock is lost -> **Saga pattern** with compensating action or events (outbox).
-  - **Centralized config** (Spring Cloud Config), **security** (OAuth2/JWT at gateway), **distributed tracing** (Micrometer Tracing + Zipkin), centralized logging (ELK), **Docker/Kubernetes** (K8s replaces Eureka with its own service discovery), **contract tests**, idempotency keys for order placement.
+
