@@ -1,0 +1,27 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: api-gateway
+  h2:
+    console:
+      enabled: true
+  cloud:
+    gateway:
+      routes:
+        - id: product-service
+          uri: lb://product-service        # lb:// = look up in Eureka + client-side load balance
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - StripPrefix=1                # /api/products/1 -> /products/1
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - StripPrefix=1
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka

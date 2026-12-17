@@ -1,0 +1,35 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:h2:mem:orderdb         # separate DB from product-service
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true                # wrap every Feign call in a Resilience4j circuit breaker
+  h2:
+    console:
+      enabled: true
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 6
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50           # open the circuit if >=50% of calls fail
+        wait-duration-in-open-state: 10s     # then try again (half-open) after 10s
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers
